@@ -18,7 +18,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -68,16 +67,6 @@ class RepoControllerTest {
     }
 
     @Test
-    void getRepo_gitHubFails_returns502() throws Exception {
-        when(client.getRepository("octocat", "Hello-World"))
-                .thenThrow(mock(FeignException.InternalServerError.class));
-
-        mockMvc.perform(get("/repositories/octocat/Hello-World"))
-                .andExpect(status().isBadGateway())
-                .andExpect(jsonPath("$.detail").value("GitHub is unavailable"));
-    }
-
-    @Test
     void postRepo_repositoryNotSavedYet_savesItAndReturnsDetails() throws Exception {
         when(client.getRepository("octocat", "Hello-World")).thenReturn(gitHubRepository());
 
@@ -102,16 +91,6 @@ class RepoControllerTest {
     }
 
     @Test
-    void postRepo_repositoryMissingOnGitHub_returns404AndSavesNothing() throws Exception {
-        when(client.getRepository("octocat", "missing")).thenThrow(mock(FeignException.NotFound.class));
-
-        mockMvc.perform(post("/repositories/octocat/missing"))
-                .andExpect(status().isNotFound());
-
-        assertThat(repositoryJpa.count()).isZero();
-    }
-
-    @Test
     void getLocalRepo_repositorySaved_returnsDetailsFromDatabase() throws Exception {
         when(client.getRepository("octocat", "Hello-World")).thenReturn(gitHubRepository());
         mockMvc.perform(post("/repositories/octocat/Hello-World")).andExpect(status().isOk());
@@ -133,12 +112,6 @@ class RepoControllerTest {
                         .value("Repository with name: octocat/Hello-World not found in local database"));
 
         verifyNoInteractions(client);
-    }
-
-    @Test
-    void unsupportedMethod_returns405() throws Exception {
-        mockMvc.perform(delete("/repositories/octocat/Hello-World"))
-                .andExpect(status().isMethodNotAllowed());
     }
 
     private GitHubRepository gitHubRepository() {

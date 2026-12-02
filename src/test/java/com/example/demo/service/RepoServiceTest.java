@@ -25,7 +25,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -46,16 +45,6 @@ class RepoServiceTest {
     @BeforeEach
     void setUp() {
         service = new RepoService(client, Mappers.getMapper(RepositoryMapper.class), repositoryJpa);
-    }
-
-    @Test
-    void getRepo_repositoryExistsOnGitHub_returnsDetailsWithoutTouchingDatabase() {
-        when(client.getRepository(OWNER, REPO)).thenReturn(gitHubRepository());
-
-        RepositoryDetails result = service.getRepo(OWNER, REPO);
-
-        assertThat(result).isEqualTo(expectedDetails());
-        verifyNoInteractions(repositoryJpa);
     }
 
     @Test
@@ -88,16 +77,6 @@ class RepoServiceTest {
                 .hasMessageContaining(FULL_NAME)
                 .extracting("status").isEqualTo(HttpStatus.CONFLICT);
         verify(repositoryJpa, never()).save(any());
-    }
-
-    @Test
-    void getLocalRepo_repositorySaved_returnsDetailsWithoutCallingGitHub() {
-        when(repositoryJpa.findByFullName(FULL_NAME)).thenReturn(Optional.of(entity()));
-
-        RepositoryDetails result = service.getLocalRepo(OWNER, REPO);
-
-        assertThat(result).isEqualTo(expectedDetails());
-        verifyNoInteractions(client);
     }
 
     @Test

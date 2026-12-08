@@ -37,4 +37,11 @@ public class RepoService {
                 .map(mapper::toDetails)
                 .orElseThrow(() -> new RepositoryNotFound(fullName));
     }
+
+    public void deleteRepo(String owner, String repository) {
+        String fullName = owner + "/" + repository;
+        RepositoryEntity entity = repositoryJpa.findByFullName(fullName)
+                .orElseThrow(() -> new RepositoryNotFound(fullName));
+        repositoryJpa.delete(entity);
+    }
 }

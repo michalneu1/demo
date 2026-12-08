@@ -20,8 +20,8 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-    @ExceptionHandler(DemoException.class)
-    public ProblemDetail handleDemo(DemoException exception) {
+    @ExceptionHandler(GithubProxyException.class)
+    public ProblemDetail handleGithubProxyException(GithubProxyException exception) {
         log.warn("Domain error: {} {}", exception.getStatus().value(), exception.getClass().getSimpleName());
         return ProblemDetail.forStatusAndDetail(exception.getStatus(), exception.getMessage());
     }

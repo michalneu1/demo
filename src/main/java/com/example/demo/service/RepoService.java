@@ -18,21 +18,19 @@ public class RepoService {
     private final RepositoryMapper mapper;
     private final RepositoryJpa repositoryJpa;
 
-
     public RepositoryDetails getRepo(String owner, String repository) {
         return mapper.toDetails(client.getRepository(owner, repository));
     }
 
-    public RepositoryDetails postRepo(String owner, String repository) {
-
+    public RepositoryDetails createRepo(String owner, String repository) {
         GitHubRepository gitHubRepository = client.getRepository(owner, repository);
-        if (repositoryJpa.findByFullName(gitHubRepository.fullName()).isPresent()) {
+        if (repositoryJpa.existsByFullName(gitHubRepository.fullName())) {
             throw new RepositoryAlreadyExist(gitHubRepository.fullName());
         }
         RepositoryEntity repositoryEntity = mapper.toEntity(gitHubRepository);
-
         return mapper.toDetails(repositoryJpa.save(repositoryEntity));
     }
+
     public RepositoryDetails getLocalRepo(String owner, String repository) {
         String fullName = owner + "/" + repository;
         return repositoryJpa.findByFullName(fullName)

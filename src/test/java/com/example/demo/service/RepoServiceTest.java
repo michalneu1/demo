@@ -48,12 +48,12 @@ class RepoServiceTest {
     }
 
     @Test
-    void postRepo_repositoryNotSavedYet_savesEntityAndReturnsDetails() {
+    void createRepo_repositoryNotSavedYet_savesEntityAndReturnsDetails() {
         when(client.getRepository(OWNER, REPO)).thenReturn(gitHubRepository());
-        when(repositoryJpa.findByFullName(FULL_NAME)).thenReturn(Optional.empty());
+        when(repositoryJpa.existsByFullName(FULL_NAME)).thenReturn(false);
         when(repositoryJpa.save(any(RepositoryEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        RepositoryDetails result = service.postRepo(OWNER, REPO);
+        RepositoryDetails result = service.createRepo(OWNER, REPO);
 
         ArgumentCaptor<RepositoryEntity> captor = ArgumentCaptor.forClass(RepositoryEntity.class);
         verify(repositoryJpa).save(captor.capture());
@@ -68,11 +68,11 @@ class RepoServiceTest {
     }
 
     @Test
-    void postRepo_repositoryAlreadySaved_throwsConflictAndDoesNotSave() {
+    void createRepo_repositoryAlreadySaved_throwsConflictAndDoesNotSave() {
         when(client.getRepository(OWNER, REPO)).thenReturn(gitHubRepository());
-        when(repositoryJpa.findByFullName(FULL_NAME)).thenReturn(Optional.of(entity()));
+        when(repositoryJpa.existsByFullName(FULL_NAME)).thenReturn(true);
 
-        assertThatThrownBy(() -> service.postRepo(OWNER, REPO))
+        assertThatThrownBy(() -> service.createRepo(OWNER, REPO))
                 .isInstanceOf(RepositoryAlreadyExist.class)
                 .hasMessageContaining(FULL_NAME)
                 .extracting("status").isEqualTo(HttpStatus.CONFLICT);
@@ -97,16 +97,5 @@ class RepoServiceTest {
     private RepositoryDetails expectedDetails() {
         return new RepositoryDetails(FULL_NAME, "My first repository",
                 "https://github.com/octocat/Hello-World.git", 42, CREATED_AT);
-    }
-
-    private RepositoryEntity entity() {
-        RepositoryEntity entity = new RepositoryEntity();
-        entity.setId(1L);
-        entity.setFullName(FULL_NAME);
-        entity.setDescription("My first repository");
-        entity.setCloneUrl("https://github.com/octocat/Hello-World.git");
-        entity.setStars(42);
-        entity.setCreatedAt(CREATED_AT);
-        return entity;
     }
 }

@@ -9,4 +9,6 @@ public interface RepositoryJpa extends JpaRepository<RepositoryEntity, Long> {
 
     Optional<RepositoryEntity> findByFullName(String fullName);
 
+    boolean existsByFullName(String fullName);
+
 }

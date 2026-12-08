@@ -23,11 +23,8 @@ public class RepoController {
         return service.getLocalRepo(owner, repo);
     }
 
-
     @PostMapping("/repositories/{owner}/{repo}")
-    public RepositoryDetails postRepo(@PathVariable("owner") String owner, @PathVariable("repo") String repo) {
-        return service.postRepo(owner, repo);
+    public RepositoryDetails createRepo(@PathVariable("owner") String owner, @PathVariable("repo") String repo) {
+        return service.createRepo(owner, repo);
     }
-
-
 }
